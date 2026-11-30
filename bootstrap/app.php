@@ -1,14 +1,10 @@
 <?php
 
 use App\Http\Middleware\EnsureSiteIsWritable;
-use App\Models\Category;
-use App\Models\Post;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
+use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Http\Request;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -20,33 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'writable' => EnsureSiteIsWritable::class,
         ]);
+
+        $middleware->web(append: [
+            EnsureUserIsActive::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->render(function (NotFoundHttpException $e, Request $request) {
-            if ($request->is('api/*') || $request->expectsJson()) {
-                return null;
-            }
-
-            $previous = $e->getPrevious();
-
-            if ($previous instanceof ModelNotFoundException && $previous->getModel() === Post::class) {
-                $recentPosts = Post::published()
-                    ->with(['user', 'category', 'tags'])
-                    ->latest('published_at')
-                    ->limit(3)
-                    ->get();
-
-                return response()->view('errors.article-introuvable', [
-                    'recentPosts' => $recentPosts,
-                ], 404);
-            }
-
-            if ($previous instanceof ModelNotFoundException && $previous->getModel() === Category::class) {
-                return response()->view('errors.categorie-introuvable', [
-                    'categories' => Category::orderBy('name')->get(),
-                ], 404);
-            }
-
-            return null;
-        });
+        // ServiceHub utilise les pages d'erreur par défaut de Laravel.
     })->create();

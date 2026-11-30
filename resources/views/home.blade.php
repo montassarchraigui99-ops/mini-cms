@@ -1,43 +1,64 @@
-<x-layout>
-    <x-slot:title>Accueil - Mini-CMS</x-slot:title>
-
-    <section class="mb-10 rounded-lg bg-white border border-gray-200 p-8 shadow-sm">
-        <h1 class="text-3xl font-bold text-gray-900">Bienvenue sur Mini-CMS</h1>
-        <p class="mt-2 text-gray-600">Découvrez nos derniers articles publiés et parcourez les contenus par catégorie.</p>
-        <div class="mt-4 flex gap-3">
-            <a href="{{ route('posts.index') }}" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Voir tous les articles</a>
-            <a href="{{ route('posts.create') }}" class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">Nouvel article</a>
+<x-layout title="ServiceHub — Services de proximité">
+    <section class="rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-sky-700 px-6 py-12 text-white sm:px-10 sm:py-16">
+        <div class="max-w-3xl">
+            <p class="mb-3 text-sm font-semibold uppercase tracking-widest text-indigo-200">Services locaux vérifiés</p>
+            <h1 class="text-3xl font-bold leading-tight sm:text-5xl">Le bon professionnel, près de chez vous.</h1>
+            <p class="mt-4 max-w-2xl text-base text-indigo-100 sm:text-lg">
+                Plombiers, mécaniciens, électriciens et autres artisans : comparez les devis, échangez en toute sécurité et publiez votre avis après la prestation.
+            </p>
+            <div class="mt-7 flex flex-wrap gap-3">
+                <a href="{{ route('catalog.index') }}" class="rounded-lg bg-white px-5 py-3 text-sm font-semibold text-indigo-700 shadow hover:bg-indigo-50">Explorer les services</a>
+                <a href="{{ route('register') }}" class="rounded-lg border border-white/40 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">Devenir fournisseur</a>
+            </div>
         </div>
     </section>
 
-    <h2 class="text-2xl font-bold mb-4">Parcourir par catégorie</h2>
-    <ul class="mb-10 flex flex-wrap gap-3" aria-label="Catégories">
-        @foreach ($categories as $category)
-            <li>
-                <a href="{{ route('posts.category', $category) }}" class="inline-block rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:border-indigo-600 hover:text-indigo-600">{{ $category->name }} ({{ $category->posts_count }})</a>
-            </li>
+    <section class="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        @foreach ([
+            ['label' => 'Services validés', 'value' => $servicesCount],
+            ['label' => 'Fournisseurs agréés', 'value' => $suppliersCount],
+            ['label' => 'Catégories', 'value' => $categoriesCount],
+            ['label' => 'Avis publiés', 'value' => $reviewsCount],
+        ] as $statistic)
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm">
+                <p class="text-2xl font-bold text-indigo-600">{{ $statistic['value'] }}</p>
+                <p class="mt-1 text-xs text-slate-500 sm:text-sm">{{ $statistic['label'] }}</p>
+            </div>
         @endforeach
-    </ul>
+    </section>
 
-    @if ($tags->isNotEmpty())
-        <h2 class="text-2xl font-bold mb-4">Tags populaires</h2>
-        <ul class="mb-10 flex flex-wrap gap-3" aria-label="Tags populaires">
-            @foreach ($tags as $tag)
-                <li>
-                    <a href="{{ route('posts.tag', $tag) }}" class="inline-block rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:border-indigo-600 hover:text-indigo-600">{{ $tag->name }} ({{ $tag->posts_count }})</a>
-                </li>
+    <section class="mt-12">
+        <div class="mb-5 flex items-end justify-between gap-4">
+            <div>
+                <h2 class="text-2xl font-bold">Catégories populaires</h2>
+                <p class="mt-1 text-sm text-slate-600">Trouvez rapidement le service dont vous avez besoin.</p>
+            </div>
+            <a href="{{ route('catalog.index') }}" class="text-sm font-semibold text-indigo-600 hover:underline">Tout voir</a>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            @foreach ($categories as $category)
+                <a href="{{ route('catalog.index', ['category' => $category->slug]) }}" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-indigo-300 hover:shadow-md">
+                    <h3 class="font-semibold">{{ $category->name }}</h3>
+                    <p class="mt-2 line-clamp-2 text-sm text-slate-600">{{ $category->description }}</p>
+                    <p class="mt-3 text-xs font-semibold text-indigo-600">{{ $category->services_count }} service(s)</p>
+                </a>
             @endforeach
-        </ul>
-    @endif
+        </div>
+    </section>
 
-    <h2 class="text-2xl font-bold mb-4">Derniers articles publiés</h2>
-    <div class="grid gap-6 md:grid-cols-3">
-        @forelse ($latestPosts as $post)
-            <x-post-card :post="$post" />
-        @empty
-            <x-alert type="warning" title="Aucun article" class="md:col-span-3">
-                Aucun article publié pour le moment.
-            </x-alert>
-        @endforelse
-    </div>
+    <section class="mt-12">
+        <div class="mb-5">
+            <h2 class="text-2xl font-bold">Services recommandés</h2>
+            <p class="mt-1 text-sm text-slate-600">Seuls les services validés par l’administration sont visibles publiquement.</p>
+        </div>
+
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            @forelse ($featuredServices as $service)
+                <x-service-card :service="$service" />
+            @empty
+                <p class="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">Aucun service validé n’est publié pour le moment.</p>
+            @endforelse
+        </div>
+    </section>
 </x-layout>

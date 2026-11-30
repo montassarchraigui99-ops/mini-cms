@@ -1,51 +1,67 @@
-<x-layout>
-    <x-slot:title>Catégories - Mini-CMS</x-slot:title>
-
+<?php if (isset($component)) { $__componentOriginal23a33f287873b564aaf305a1526eada4 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal23a33f287873b564aaf305a1526eada4 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.layout','data' => ['title' => 'Catégories — Administration ServiceHub']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('layout'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['title' => 'Catégories — Administration ServiceHub']); ?>
     <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <h1 class="text-3xl font-bold text-gray-900">Catégories</h1>
-        <a href="{{ route('admin.categories.create') }}" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Nouvelle catégorie</a>
+        <div>
+            <h1 class="text-2xl font-bold">Catégories de services</h1>
+            <p class="mt-1 text-sm text-slate-600">Organisez le catalogue public.</p>
+        </div>
+        <a href="<?php echo e(route('admin.categories.create')); ?>" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Nouvelle catégorie</a>
     </div>
 
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
         <table class="w-full text-left text-sm">
-            <thead class="border-b border-gray-200 text-gray-600">
+            <thead class="bg-slate-50 text-xs uppercase text-slate-500">
                 <tr>
-                    <th scope="col" class="py-2 pr-4 font-medium">Nom</th>
-                    <th scope="col" class="py-2 pr-4 font-medium">Slug</th>
-                    <th scope="col" class="py-2 pr-4 font-medium">Articles</th>
-                    <th scope="col" class="py-2 font-medium">Actions</th>
+                    <th class="p-4">Nom</th>
+                    <th class="p-4">Slug</th>
+                    <th class="p-4">Parent</th>
+                    <th class="p-4">Statut</th>
+                    <th class="p-4">Actions</th>
                 </tr>
             </thead>
-            <tbody>
-                @forelse ($categories as $category)
-                    <tr class="border-b border-gray-100 align-top">
-                        <td class="py-3 pr-4 font-medium text-gray-900">{{ $category->name }}</td>
-                        <td class="py-3 pr-4 text-gray-600">{{ $category->slug }}</td>
-                        <td class="py-3 pr-4 text-gray-600">{{ $category->posts_count }}</td>
-                        <td class="py-3">
-                            <div class="flex flex-wrap items-start gap-3">
-                                <a href="{{ route('admin.categories.edit', $category) }}" class="rounded-md border border-indigo-600 px-4 py-2 text-sm font-medium text-indigo-600 hover:bg-indigo-50">Modifier</a>
-
-                                <details>
-                                    <summary class="cursor-pointer rounded-md border border-red-600 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50">Supprimer</summary>
-
-                                    <form method="POST" action="{{ route('admin.categories.destroy', $category) }}" class="mt-3 rounded-md border border-red-200 bg-red-50 p-4">
-                                        @csrf
-                                        @method('DELETE')
-
-                                        <p class="mb-3 text-sm text-red-900">Supprimer cette catégorie ? Ses articles resteront sans catégorie.</p>
-                                        <button type="submit" class="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">Confirmer la suppression</button>
-                                    </form>
-                                </details>
+            <tbody class="divide-y divide-slate-100">
+                <?php $__empty_1 = true; $__currentLoopData = $categories; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $category): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                    <tr>
+                        <td class="p-4 font-semibold"><?php echo e($category->name); ?></td>
+                        <td class="p-4 text-slate-600"><?php echo e($category->slug); ?></td>
+                        <td class="p-4 text-slate-600"><?php echo e($category->parent?->name ?? '—'); ?></td>
+                        <td class="p-4 text-slate-600"><?php echo e($category->is_active ? 'Active' : 'Inactive'); ?></td>
+                        <td class="p-4">
+                            <div class="flex flex-wrap gap-3">
+                                <a href="<?php echo e(route('admin.categories.edit', $category)); ?>" class="font-semibold text-indigo-600 hover:underline">Modifier</a>
+                                <form method="POST" action="<?php echo e(route('admin.categories.destroy', $category)); ?>" onsubmit="return confirm('Supprimer cette catégorie ?');">
+                                    <?php echo csrf_field(); ?>
+                                    <?php echo method_field('DELETE'); ?>
+                                    <button type="submit" class="font-semibold text-rose-600 hover:underline">Supprimer</button>
+                                </form>
                             </div>
+                            <?php if(session('errors')?->first('category')): ?>
+                                <p class="mt-1 text-xs text-rose-600"><?php echo e(session('errors')->first('category')); ?></p>
+                            <?php endif; ?>
                         </td>
                     </tr>
-                @empty
-                    <tr>
-                        <td colspan="4" class="py-6 text-center text-gray-500">Aucune catégorie pour l'instant.</td>
-                    </tr>
-                @endforelse
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
+                    <tr><td colspan="5" class="p-6 text-center text-slate-600">Aucune catégorie.</td></tr>
+                <?php endif; ?>
             </tbody>
         </table>
     </div>
-</x-layout>
+ <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal23a33f287873b564aaf305a1526eada4)): ?>
+<?php $attributes = $__attributesOriginal23a33f287873b564aaf305a1526eada4; ?>
+<?php unset($__attributesOriginal23a33f287873b564aaf305a1526eada4); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal23a33f287873b564aaf305a1526eada4)): ?>
+<?php $component = $__componentOriginal23a33f287873b564aaf305a1526eada4; ?>
+<?php unset($__componentOriginal23a33f287873b564aaf305a1526eada4); ?>
+<?php endif; ?>
+<?php /**PATH C:\Users\Administrator\Desktop\projet d'integration\resources\views/admin/categories/index.blade.php ENDPATH**/ ?>

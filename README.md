@@ -1,59 +1,52 @@
-# Mini-CMS
+# ServiceHub — marketplace de services locaux
 
-Projet fil rouge de l'Atelier Framework Côté Serveur (Laravel 13, PHP 8.3+), 3e année MDW, ISET Sidi Bouzid.
+ServiceHub est une application Laravel 13 / PHP 8.5 qui met en relation des clients et des fournisseurs de services de proximité. Le catalogue public est modéré, les demandes et devis sont comparables, et la plateforme couvre la messagerie, les avis, les favoris, les réclamations et les sanctions.
 
-Auteur : Montassar Chraigui, groupe MDW32.
+L’interface est en français et responsive (Tailwind CSS 4). Les offres et les devis de la marketplace sont présentés en dinars tunisiens (DT).
 
-Mini-CMS évoluera au fil du semestre vers une petite plateforme de publication : pages publiques, back-office authentifié, API JSON et tests Pest. Chaque session se termine par un tag Git (`lab-01`, `lab-01b`, puis un tag par session).
+## Fonctionnalités livrées
 
-## État actuel (tag lab-06)
+- Catalogue public filtrable par catégorie, gouvernorat, ville et géolocalisation facultative, avec repli sur la ville déclarée.
+- Profils fournisseurs modérés : catégories, zones d’intervention, rayon, réalisations et coordonnées privées.
+- Offres soumises à validation administrative ; seules les offres approuvées sont visibles publiquement.
+- Demandes de service adressées à plusieurs fournisseurs, devis comparables et cycle de statut (`pending`, `quoted`, `accepted`, `in_progress`, `completed`, `cancelled`).
+- Messagerie liée à la demande après acceptation d’un devis, avec pièces jointes.
+- Avis publiés uniquement après une prestation terminée, un avis par demande, puis modération.
+- Favoris clients, réclamations, notifications, sanctions et suivi administratif.
+- Inscriptions publiques limitées aux rôles `client` et `fournisseur` ; aucun compte `admin` ne peut être créé depuis le formulaire.
+- Comptes fournisseurs actifs avec profil en attente de vérification : ils ne peuvent pas publier d’offre avant validation administrative.
+- RGPD : consentement à l’inscription, export et suppression du compte.
+- Autorisation centralisée par policies et gate `access-admin`, contrôleurs, form requests et vues `@can`.
+- Suite Pest couvrant les règles métier, les policies, la visibilité, la validation française et les parcours HTTP.
 
-- Comptes écrits à la main : inscription (`/inscription`), connexion (`/connexion`) et déconnexion, avec `Hash::make`, `Auth::attempt` et la régénération de la session.
-- Colonne `role` (`author` par défaut, `admin`). Après `php artisan migrate:fresh --seed`, le compte de démonstration `test@example.com` (mot de passe `password`) est administrateur.
-- Écritures et back-office réservés aux utilisateurs connectés (middleware `auth`) ; chaque nouvel article est attaché à son auteur.
-- Gate `manage-categories` : seuls les administrateurs gèrent les catégories.
-- `PostPolicy` : un auteur modifie et supprime ses articles, un administrateur tous les articles.
-- Tests Pest : `PostPagesTest`, `PostWriteTest`, `PostRelationsTest`, `PostTaxonomyTest`, `PostFeedbackTest`, `CategoryAdminTest`, `ErrorPagesTest`, `AuthTest` et `AuthorizationTest`.
+## Rôles et guide d’utilisation
 
-## Routes disponibles
+| Rôle | Parcours principal |
+|---|---|
+| Visiteur | Consulter `/`, `/a-propos`, `/services` et `/fournisseurs/{supplier}`, puis s’inscrire via `/inscription`. |
+| Client | Ouvrir `/espace-client`, publier une demande, comparer les devis, discuter, évaluer et ajouter des favoris. |
+| Fournisseur | Compléter `/mon-profil-fournisseur`, déclarer ses zones, créer des offres dans `/mes-services` et les soumettre à validation. |
+| Administrateur | Ouvrir `/admin` pour modérer fournisseurs, services, avis et réclamations, gérer les catégories et prononcer des sanctions. |
 
-| Méthode | URI | Nom | Action |
-|---|---|---|---|
-| GET | `/` | `home` | `PageController@home` |
-| GET | `/a-propos` | `about` | `PageController@about` |
-| GET | `/heure` | `time` | `PageController@time` |
-| GET | `/posts` | `posts.index` | `PostController@index` |
-| GET | `/posts/archive/{year}` | `posts.archive` | `PostController@archive` |
-| GET | `/posts/categorie/{category:slug}` | `posts.category` | `PostController@byCategory` |
-| GET | `/posts/tag/{tag:slug}` | `posts.tag` | `PostController@byTag` |
-| GET | `/posts/create` | `posts.create` | `PostController@create` |
-| POST | `/posts` | `posts.store` | `PostController@store` |
-| GET | `/posts/{post}` | `posts.show` | `PostController@show` |
-| GET | `/posts/{post}/edit` | `posts.edit` | `PostController@edit` |
-| PUT | `/posts/{post}` | `posts.update` | `PostController@update` |
-| DELETE | `/posts/{post}` | `posts.destroy` | `PostController@destroy` |
-| PATCH | `/posts/{post}/publication` | `posts.publication` | `PostController@togglePublication` |
-| GET | `/admin/categories` | `admin.categories.index` | `CategoryController@index` |
-| GET | `/admin/categories/create` | `admin.categories.create` | `CategoryController@create` |
-| POST | `/admin/categories` | `admin.categories.store` | `CategoryController@store` |
-| GET | `/admin/categories/{category}/edit` | `admin.categories.edit` | `CategoryController@edit` |
-| PUT | `/admin/categories/{category}` | `admin.categories.update` | `CategoryController@update` |
-| DELETE | `/admin/categories/{category}` | `admin.categories.destroy` | `CategoryController@destroy` |
-| GET | `/admin/tags` | `admin.tags.index` | `TagController@index` |
-| GET | `/admin/tags/create` | `admin.tags.create` | `TagController@create` |
-| POST | `/admin/tags` | `admin.tags.store` | `TagController@store` |
-| GET | `/admin/tags/{tag}/edit` | `admin.tags.edit` | `TagController@edit` |
-| PUT | `/admin/tags/{tag}` | `admin.tags.update` | `TagController@update` |
-| DELETE | `/admin/tags/{tag}` | `admin.tags.destroy` | `TagController@destroy` |
-| GET | `/inscription` | `register` | `Auth\RegisterController@create` |
-| POST | `/inscription` | `register.store` | `Auth\RegisterController@store` |
-| GET | `/connexion` | `login` | `Auth\LoginController@create` |
-| POST | `/connexion` | `login.store` | `Auth\LoginController@store` |
-| POST | `/deconnexion` | `logout` | `Auth\LoginController@destroy` |
+Un visiteur qui ouvre une page protégée est redirigé vers `/connexion` (302). Un utilisateur connecté sans permission reçoit une page 403. Les comptes bannis sont déconnectés automatiquement à la requête suivante.
+
+## Routes principales
+
+| Groupe | Routes | Droits |
+|---|---|---|
+| Pages publiques | `home`, `about`, `catalog.index`, `catalog.service`, `suppliers.show` | Tout le monde |
+| Comptes | `register.*`, `login.*`, `logout`, `password.*`, `profile.*` | Invités ou authentifiés selon la route |
+| Espaces | `client.dashboard`, `supplier.dashboard` | Client, fournisseur |
+| Offres | `services.*`, `suppliers.*`, `suppliers.areas.*`, `suppliers.portfolio.*` | Fournisseur agréé |
+| Demandes et devis | `requests.*`, `quotes.*`, `conversations.*`, `reviews.*` | Participants à la demande |
+| Favoris et réclamations | `favorites.*`, `complaints.*`, `notifications.*` | Client ou utilisateur concerné |
+| Administration | `/admin`, `/admin/fournisseurs`, `/admin/services`, `/admin/categories`, `/admin/reclamations`, `/admin/avis` | Administrateur |
+
+La liste complète est disponible avec `php artisan route:list`.
 
 ## Prérequis
 
-- PHP et Composer (PHP 8.3 ou plus depuis https://www.php.net/downloads, avec les extensions curl, fileinfo, mbstring, openssl, pdo_sqlite, sqlite3 et zip activées dans php.ini, et Composer depuis https://getcomposer.org).
+- PHP 8.5 avec Composer, ainsi que les extensions `curl`, `fileinfo`, `mbstring`, `openssl`, `pdo_sqlite`, `sqlite3` et `zip`.
 - Node.js LTS et npm.
 - Git.
 
@@ -62,73 +55,65 @@ Mini-CMS évoluera au fil du semestre vers une petite plateforme de publication 
 ### Bash (Git Bash, macOS, Linux)
 
 ```bash
-git clone https://github.com/montassarchraigui99-ops/mini-cms.git
-cd mini-cms
 composer install
 npm install
 cp .env.example .env
 php artisan key:generate
 touch database/database.sqlite
-php artisan migrate
-composer run dev
+php artisan migrate:fresh --seed
+npm run build
+php artisan serve
 ```
 
 ### PowerShell (Windows)
 
 ```powershell
-git clone https://github.com/montassarchraigui99-ops/mini-cms.git
-cd mini-cms
 composer install
 npm install
 copy .env.example .env
 php artisan key:generate
 New-Item database\database.sqlite -ItemType File
-php artisan migrate
-composer run dev
+php artisan migrate:fresh --seed
+npm run build
+php artisan serve
 ```
 
-Ouvrir ensuite http://localhost:8000 (adresse de l'application, différente de l'adresse de Vite sur le port 5173).
+Ouvrir ensuite http://localhost:8000. Le serveur Vite n’est pas nécessaire après `npm run build`.
 
-## Captures d'écran
+## Comptes de démonstration
 
-### Page d'accueil
+Après `php artisan migrate:fresh --seed` :
 
-![Page d'accueil de Mini-CMS](screenshots/s01-accueil.png)
+| E-mail | Mot de passe | Rôle |
+|---|---|---|
+| `admin@example.com` | `password` | Administrateur |
+| `client@example.com` | `password` | Client avec demande terminée, avis, favori et réclamation |
+| `fournisseur@example.com` | `password` | Fournisseur approuvé avec offres et zones |
+| `fournisseur-attente@example.com` | `password` | Fournisseur en attente de validation |
 
-### Page Bienvenue
+Le jeu de données comprend quatre catégories, deux services approuvés, un service en attente, une demande complétée, un devis accepté, une conversation, un avis publié, un favori, une réclamation et une sanction. `DatabaseSeeder` est idempotent.
 
-![Page Bienvenue](screenshots/s01-bienvenue.png)
+## Configuration
 
-### Liste des routes
+Variables ajoutées dans `.env.example` :
 
-![Sortie de php artisan route:list](screenshots/s01-route-list.png)
+| Variable | Défaut | Usage |
+|---|---|---|
+| `SERVICEHUB_MAX_RADIUS_KM` | `50` | Rayon maximal acceptor dans la recherche. |
+| `SERVICEHUB_AREA_MAX_KM` | `50` | Rayon maximal d’une zone d’intervention. |
+| `SERVICEHUB_UPLOAD_MAX_KB` | `2048` | Taille maximale des images et pièces jointes. |
+| `SITE_READ_ONLY` | `false` | Active le middleware `writable` qui bloque les écritures. |
 
-### Page À propos
+Les valeurs métier sont lues via `config('servicehub.*')`.
 
-![Page A propos](screenshots/s02-a-propos.png)
+## Géolocalisation et confidentialité
 
-### Session 08
+Lorsque le navigateur fournit des coordonnées, le catalogue calcule les fournisseurs dont le rayon couvre la position. Sans coordonnées — ou si le visiteur refuse la géolocalisation — le filtre replie sur la ville et le gouvernorat déclarés. Les latitudes et longitudes des fournisseurs ne sont jamais affichées dans les vues ni sérialisées dans les réponses publiques.
 
-![Formulaire de modification avec la catégorie et les tags](screenshots/s08-formulaire-relations.png)
+## Tests
 
-![Page des articles d'une catégorie](screenshots/s08-page-categorie.png)
+```bash
+php artisan test
+```
 
-### Session 09
-
-![Page d'un article avec le message flash « Article créé. »](screenshots/s09-message-flash.png)
-
-![Page Article introuvable pour un identifiant inexistant](screenshots/s09-article-introuvable.png)
-
-### Session 10
-
-Back-office des catégories et des tags, messages de validation en français, pages 404 et 503 dans le layout du site.
-
-![Formulaire de catégorie envoyé vide, avec les messages de validation en français](screenshots/s10-validation.png)
-
-![Page 404 du site pour une adresse inconnue](screenshots/s10-404.png)
-
-### Session 11
-
-![Barre de navigation d'un utilisateur connecté, avec le message « Vous êtes connecté. »](screenshots/s11-connexion.png)
-
-![Page 403 quand un auteur ouvre la modification de l'article d'un autre auteur](screenshots/s11-interdit.png)
+La suite couvre notamment l’interdiction du rôle admin à l’inscription, l’état `pending` des fournisseurs, la visibilité des offres et profils modérés, le repli géographique, la matrice des policies, les guest 302 / utilisateur connecté 403, la validation française, le cycle demande/devis/avis, les favoris, les réclamations, les sanctions et les seeders.

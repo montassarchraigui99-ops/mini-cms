@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Category;
-use App\Models\Post;
-use App\Models\Tag;
-use Illuminate\Database\Eloquent\Builder;
+use App\Models\Review;
+use App\Models\Service;
+use App\Models\ServiceCategory;
+use App\Models\SupplierProfile;
 use Illuminate\View\View;
 
 class PageController extends Controller
@@ -13,27 +13,29 @@ class PageController extends Controller
     public function home(): View
     {
         return view('home', [
-            'latestPosts' => Post::published()
-                ->with('user', 'category', 'tags')
-                ->latest('published_at')
+            'servicesCount' => Service::query()->approved()->count(),
+            'suppliersCount' => SupplierProfile::query()
+                ->where('verification_status', SupplierProfile::STATUS_APPROVED)
+                ->where('account_status', SupplierProfile::STATUS_ACTIVE)
+                ->count(),
+            'categoriesCount' => ServiceCategory::query()->active()->count(),
+            'reviewsCount' => Review::query()->published()->count(),
+            'categories' => ServiceCategory::query()
+                ->active()
+                ->withCount(['services' => fn ($query) => $query->approved()])
+                ->orderBy('name')
+                ->get(),
+            'featuredServices' => Service::query()
+                ->with(['category', 'supplier.supplierProfile'])
+                ->approved()
+                ->latest()
                 ->take(3)
                 ->get(),
-            'categories' => Category::withCount(['posts' => fn (Builder $query) => $query->published()])
-                ->orderBy('name')
-                ->get(),
-            'tags' => Tag::withCount(['posts' => fn (Builder $query) => $query->published()])
-                ->orderByDesc('posts_count')
-                ->orderBy('name')
-                ->get()
-                ->filter(fn (Tag $tag) => $tag->posts_count > 0),
         ]);
     }
 
     public function about(): View
     {
-        return view('a-propos', [
-            'auteur' => 'Montassar Chraigui',
-            'groupe' => 'MDW32',
-        ]);
+        return view('about');
     }
 }
