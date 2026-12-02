@@ -6,16 +6,17 @@ Auteur : Montassar Chraigui, groupe MDW32.
 
 Mini-CMS évoluera au fil du semestre vers une petite plateforme de publication : pages publiques, back-office authentifié, API JSON et tests Pest. Chaque session se termine par un tag Git (`lab-01`, `lab-01b`, puis un tag par session).
 
-## État actuel (tag lab-06b)
+## État actuel (tag lab-08)
 
 - Comptes écrits à la main : inscription (`/inscription`), connexion (`/connexion`) et déconnexion, avec `Hash::make`, `Auth::attempt` et la régénération de la session.
 - Colonne `role` (`author` par défaut, `admin`). Après `php artisan migrate:fresh --seed`, le compte de démonstration `test@example.com` (mot de passe `password`) est administrateur.
-- Écritures et back-office réservés aux utilisateurs connectés (middleware `auth`) ; chaque nouvel article est attaché à son auteur.
 - Middleware `admin` (`App\Http\Middleware\EnsureUserIsAdmin`) sur tout `/admin` : un auteur reçoit 403 « Réservé aux administrateurs. ».
-- Gate `manage-categories` et Gate `manage-tags` : seuls les administrateurs gèrent les catégories et les tags.
-- `PostPolicy` : un auteur modifie et supprime ses articles, un administrateur tous les articles. Un brouillon n'est visible que par son auteur et les administrateurs (`PostPolicy::view`, scope `visibleTo`).
-- Chaque article peut avoir un extrait (`excerpt`), affiché sur sa carte et sur sa page.
-- Tests Pest : `PostPagesTest`, `PostWriteTest`, `PostRelationsTest`, `PostTaxonomyTest`, `PostFeedbackTest`, `CategoryAdminTest`, `ErrorPagesTest`, `AuthTest`, `AuthorizationTest`, `AdminAccessTest` et `PostVisibilityTest`.
+- Gates `manage-categories` et `manage-tags`, `PostPolicy::view` et scope `visibleTo` pour les brouillons.
+- API JSON en lecture : `GET /api/posts` (publiés, paginés, `per_page` 1-50, `category` et `tag`), `GET /api/posts/{post}`.
+- `GET /api/categories` et `GET /api/categories/{category}`, avec le nombre d'articles publiés de chaque catégorie.
+- `POST /api/login` renvoie un jeton Sanctum ; `POST /api/logout` le révoque.
+- `POST`, `PUT/PATCH` et `DELETE /api/posts` protégés par `auth:sanctum`, avec les mêmes Form Requests et la même `PostPolicy` que le site (401, 403 et 422 en JSON).
+- Tests Pest : `PostPagesTest`, `PostWriteTest`, `PostRelationsTest`, `PostTaxonomyTest`, `PostFeedbackTest`, `CategoryAdminTest`, `ErrorPagesTest`, `AuthTest`, `AuthorizationTest`, `AdminAccessTest`, `PostVisibilityTest`, `ApiReadTest` et `ApiWriteTest`.
 
 ## Routes disponibles
 
@@ -52,6 +53,15 @@ Mini-CMS évoluera au fil du semestre vers une petite plateforme de publication 
 | GET | `/connexion` | `login` | `Auth\LoginController@create` |
 | POST | `/connexion` | `login.store` | `Auth\LoginController@store` |
 | POST | `/deconnexion` | `logout` | `Auth\LoginController@destroy` |
+| GET | `/api/posts` | `api.posts.index` | `Api\PostController@index` |
+| GET | `/api/posts/{post}` | `api.posts.show` | `Api\PostController@show` |
+| GET | `/api/categories` | `api.categories.index` | `Api\CategoryController@index` |
+| GET | `/api/categories/{category}` | `api.categories.show` | `Api\CategoryController@show` |
+| POST | `/api/login` | `api.login` | `Api\AuthController@login` |
+| POST | `/api/logout` | `api.logout` | `Api\AuthController@logout` |
+| POST | `/api/posts` | `api.posts.store` | `Api\PostController@store` |
+| PUT/PATCH | `/api/posts/{post}` | `api.posts.update` | `Api\PostController@update` |
+| DELETE | `/api/posts/{post}` | `api.posts.destroy` | `Api\PostController@destroy` |
 
 ## Prérequis
 
