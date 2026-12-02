@@ -34,6 +34,16 @@ it('creates a post with its category and tags', function () {
     expect($post->tags->pluck('id')->all())->toEqual([$tag->id]);
 });
 
+it('stores the excerpt when one is provided', function () {
+    $this->post(route('posts.store'), writePostData(['excerpt' => 'Un extrait court.']))
+        ->assertRedirect();
+
+    $this->assertDatabaseHas('posts', [
+        'slug' => 'article-de-test',
+        'excerpt' => 'Un extrait court.',
+    ]);
+});
+
 it('ignores fields that are not in the validation rules', function () {
     $this->post(route('posts.store'), writePostData(['user_id' => 999]))
         ->assertRedirect();

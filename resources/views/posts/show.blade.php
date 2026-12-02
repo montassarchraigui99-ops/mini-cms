@@ -26,6 +26,10 @@
             @endif
         </p>
 
+        @if ($post->excerpt)
+            <p class="text-lg text-gray-600 mb-6">{{ $post->excerpt }}</p>
+        @endif
+
         @if ($post->tags->isNotEmpty())
             <div class="flex flex-wrap gap-1.5 mb-6">
                 @foreach ($post->tags as $tag)

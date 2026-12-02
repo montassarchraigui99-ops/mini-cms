@@ -22,6 +22,7 @@ class PostFactory extends Factory
             'category_id' => Category::factory(),
             'title' => $title,
             'slug' => Str::slug($title),
+            'excerpt' => fake()->optional()->sentence(12),
             'body' => fake()->paragraphs(2, true),
             'is_published' => false,
             'published_at' => null,

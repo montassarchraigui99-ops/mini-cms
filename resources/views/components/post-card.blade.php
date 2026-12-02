@@ -19,7 +19,7 @@
         <a href="{{ route('posts.show', $post) }}" class="hover:text-indigo-600">{{ $post->title }}</a>
     </h2>
 
-    <p class="text-sm text-gray-600">{{ Str::limit($post->body, 120) }}</p>
+    <p class="text-sm text-gray-600">{{ $post->excerpt ?? Str::limit($post->body, 120) }}</p>
 
     @if ($post->tags->isNotEmpty())
         <div class="flex flex-wrap gap-1.5">

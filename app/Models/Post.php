@@ -11,11 +11,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 class Post extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'user_id',
         'category_id',
         'title',
         'slug',
+        'excerpt',
         'body',
         'is_published',
         'published_at',
