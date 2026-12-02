@@ -6,14 +6,16 @@ Auteur : Montassar Chraigui, groupe MDW32.
 
 Mini-CMS évoluera au fil du semestre vers une petite plateforme de publication : pages publiques, back-office authentifié, API JSON et tests Pest. Chaque session se termine par un tag Git (`lab-01`, `lab-01b`, puis un tag par session).
 
-## État actuel (tag lab-06)
+## État actuel (tag lab-06b)
 
 - Comptes écrits à la main : inscription (`/inscription`), connexion (`/connexion`) et déconnexion, avec `Hash::make`, `Auth::attempt` et la régénération de la session.
 - Colonne `role` (`author` par défaut, `admin`). Après `php artisan migrate:fresh --seed`, le compte de démonstration `test@example.com` (mot de passe `password`) est administrateur.
 - Écritures et back-office réservés aux utilisateurs connectés (middleware `auth`) ; chaque nouvel article est attaché à son auteur.
-- Gate `manage-categories` : seuls les administrateurs gèrent les catégories.
-- `PostPolicy` : un auteur modifie et supprime ses articles, un administrateur tous les articles.
-- Tests Pest : `PostPagesTest`, `PostWriteTest`, `PostRelationsTest`, `PostTaxonomyTest`, `PostFeedbackTest`, `CategoryAdminTest`, `ErrorPagesTest`, `AuthTest` et `AuthorizationTest`.
+- Middleware `admin` (`App\Http\Middleware\EnsureUserIsAdmin`) sur tout `/admin` : un auteur reçoit 403 « Réservé aux administrateurs. ».
+- Gate `manage-categories` et Gate `manage-tags` : seuls les administrateurs gèrent les catégories et les tags.
+- `PostPolicy` : un auteur modifie et supprime ses articles, un administrateur tous les articles. Un brouillon n'est visible que par son auteur et les administrateurs (`PostPolicy::view`, scope `visibleTo`).
+- Chaque article peut avoir un extrait (`excerpt`), affiché sur sa carte et sur sa page.
+- Tests Pest : `PostPagesTest`, `PostWriteTest`, `PostRelationsTest`, `PostTaxonomyTest`, `PostFeedbackTest`, `CategoryAdminTest`, `ErrorPagesTest`, `AuthTest`, `AuthorizationTest`, `AdminAccessTest` et `PostVisibilityTest`.
 
 ## Routes disponibles
 
@@ -132,3 +134,20 @@ Back-office des catégories et des tags, messages de validation en français, pa
 ![Barre de navigation d'un utilisateur connecté, avec le message « Vous êtes connecté. »](screenshots/s11-connexion.png)
 
 ![Page 403 quand un auteur ouvre la modification de l'article d'un autre auteur](screenshots/s11-interdit.png)
+
+## Comparaison avec le starter kit Livewire
+
+| Critère | Mini-CMS (authentification manuelle) | Starter kit Livewire |
+|---|---|---|
+| Routes d'authentification | Écrites dans `routes/web.php` (`register`, `login`, `logout`) | Fournies par Laravel Fortify ; le kit branche les pages Livewire |
+| Inscription | `Auth\RegisterController@store` (`Hash::make`, `Auth::login`) | Composant Livewire d'inscription et règles Fortify |
+| Connexion | `Auth\LoginController@store` (`Auth::attempt`, `session()->regenerate()`) | Routes et composants Fortify, avec la même régénération de session |
+| Déconnexion | `Auth\LoginController@destroy` (`logout`, `invalidate`, `regenerateToken`) | Route `logout` de Fortify et `app/Livewire/Actions/Logout.php` |
+| Limitation des tentatives | Absente | Assurée par le limiteur de connexion de Fortify |
+| Mot de passe oublié | Absent | Routes et pages de réinitialisation fournies par Fortify |
+| Vérification de l'e-mail | Absente | Fournie par Fortify, avec le contrat `MustVerifyEmail` |
+| Double authentification | Absente | Fournie par Fortify (deuxième facteur) |
+| Rôles et autorisations | Colonne `role`, Gates `manage-*`, `PostPolicy` et middleware `admin` écrits à la main | Aucun rôle fourni : Gates et Policies restent à écrire |
+| Tests | Tests Pest écrits pour chaque règle (`AuthTest`, `AuthorizationTest`, `AdminAccessTest`, `PostVisibilityTest`…) | Quelques tests fournis (authentification, réglages, tableau de bord), à compléter |
+
+Ce que je garderais du kit dans un vrai projet : sa couverture de l'authentification (mot de passe oublié, vérification de l'e-mail, double authentification, limitation des tentatives) et ses composants Livewire prêts à l'emploi, pour consacrer le temps au métier plutôt qu'aux formulaires. La version manuelle de Mini-CMS reste utile pour comprendre chaque mesure de sécurité : hachage, `regenerate()` à la connexion, puis `invalidate()` et `regenerateToken()` à la déconnexion. Ni l'un ni l'autre ne gère les rôles à votre place : les autorisations restent à écrire.
